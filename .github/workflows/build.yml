@@ -8,23 +8,6 @@ permissions:
   contents: write
 
 jobs:
-  android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Build
-        run: chmod +x gradlew && ./gradlew --no-daemon assembleRelease
-      - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk GifWallpaper.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: GifWallpaper.apk
-
   windows:
     runs-on: windows-latest
     steps:
@@ -44,7 +27,7 @@ jobs:
           path: out/GifWallpaper.exe
 
   release:
-    needs: [android, windows]
+    needs: [windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -54,11 +37,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: GIF Wallpaper (latest build)
+          name: GIF Wallpaper for Windows (latest build)
           body: |
-            **Phone (Android):** download GifWallpaper.apk on your phone and open it to install.
             **Windows 11:** download GifWallpaper.exe and run it. It lives in the system tray (bottom-right, near the clock).
           make_latest: true
           files: |
-            GifWallpaper.apk
             GifWallpaper.exe
