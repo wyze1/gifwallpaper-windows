@@ -1,59 +1,39 @@
-# GIF Wallpaper: project handoff
+# GIF Wallpaper (Windows): project handoff
 
 Paste this into a new chat to pick up where we left off.
 
 ## What this is
-Two apps in the GitHub repo **wyze1/the_coing**, branch **`ccr-f912ad8e-ynokh4`**:
-- **Android** live wallpaper for a Galaxy S25+ (`app/`, Kotlin, version 2.5 / versionCode 16).
-- **Windows 11** tray app that plays the wallpaper behind the desktop icons (`windows/GifWallpaper/`, C# .NET 8 WinForms + WebView2).
+A **Windows 11** tray app that plays a GIF, animated WebP or video behind the desktop icons. It lives in the GitHub repo **wyze1/gifwallpaper-windows**, branch **`ccr-f912ad8e-ynokh4`** (`windows/GifWallpaper/`, C# .NET 8 WinForms + WebView2).
 
-Both play GIFs, animated WebP and videos (MP4 etc.).
+The Android live wallpaper was split out into its own repo, **wyze1/gifwallpaper-android**.
 
 ## How builds and installs work
-- Nothing is built locally (the session container can't download the Android SDK or .NET).
-- Every push runs GitHub Actions (`.github/workflows/build.yml`). It builds `GifWallpaper.apk` and a single-file self-contained `GifWallpaper.exe`, then publishes both to the **"latest" release** at github.com/wyze1/the_coing/releases.
-- **Phone update:** download the APK and open it. It installs over the old version (fixed signing key in `app/debug.keystore`).
+- Nothing is built locally (the session container can't download .NET).
+- Every push runs GitHub Actions (`.github/workflows/build.yml`). It builds a single-file self-contained `GifWallpaper.exe` and publishes it to the **"latest" release** at github.com/wyze1/gifwallpaper-windows/releases.
 - **PC update:** run the new `.exe`. A newer copy tells the running one to quit and takes over, and **Start with Windows** re-points to whichever copy last ran.
 
-## Features (both apps unless noted)
-- Pick a file: Google Photos button and file picker on the phone; file dialog on Windows.
+## Features
+- Pick a file with a file dialog.
 - Fill (crop) / Fit (no crop).
 - Zoom 10–1000% (log scale), Speed 0.1–5× (log scale).
-- Pan: drag the preview plus a **Center** button on the phone; arrow buttons on Windows.
+- Pan with arrow buttons.
 - Flip horizontal and vertical.
-- Colors, combined into one affine color matrix with identical math on both apps (`ColorFx.kt` / the page JS): hue (±180°), brightness 0–300%, saturation 0–400%, contrast 0–300%, tint color + strength, invert, and color cycling (seconds per rainbow cycle).
-- **Breathing:** slow zoom in/out. Depth 1–50%, length 1–30 s. Focus mode is Center, Point 1–4, or Cycle through points. The 4 focal points are stored as image fractions:
-  - Phone: tap **Set N**, then tap the preview.
-  - Windows: click on a still frame in Settings.
-- **Swirl / twirl warp:** depth −3…+3 turns, size, motion (back-and-forth period), endless **spin** (turns/min, ±60; the inside spins as one piece and fades into the still picture at the edge), center = picture center or a focal point.
-  - Phone: GL shader for videos, `drawBitmapMesh` for GIFs, AGSL preview on Android 13+.
-  - Windows: a WebGL layer.
-- **Phone UI:** scrollable settings screen; every slider has **− / +** buttons (hold to repeat) and Reset.
-- **Windows UI:** Settings window (double-click the tray icon) with sliders and − / + / Reset, plus right-click tray menu shortcuts. It pauses when a maximized or full-screen app covers it, works on every monitor, and has an app icon (`art/make_icons.py` generates all icons).
+- Colors, combined into one affine color matrix (in the page JS): hue (±180°), brightness 0–300%, saturation 0–400%, contrast 0–300%, tint color + strength, invert, and color cycling (seconds per rainbow cycle).
+- **Breathing:** slow zoom in/out. Depth 1–50%, length 1–30 s. Focus mode is Center, Point 1–4, or Cycle through points. The 4 focal points are stored as image fractions: click on a still frame in Settings.
+- **Swirl / twirl warp:** depth −3…+3 turns, size, motion (back-and-forth period), endless **spin** (turns/min, ±60; the inside spins as one piece and fades into the still picture at the edge), center = picture center or a focal point. Drawn by a WebGL layer.
+- **UI:** Settings window (double-click the tray icon) with sliders and − / + / Reset, plus right-click tray menu shortcuts. It pauses when a maximized or full-screen app covers it, works on every monitor, and has an app icon (`art/make_icons.py` generates the icons).
 
-## Key files
-- **Android** (`app/src/main/java/com/gifwall/`):
-  - `GifWallpaperService` (engine; GIF via AnimatedImageDrawable or Movie for custom speed)
-  - `VideoRenderer` (OpenGL video, swirl/color shader)
-  - `MainActivity` (settings UI, `addSlider` helper)
-  - `Prefs` (keys; `LIVE_KEYS` apply without reload)
-  - `ColorFx`, `Hue`, `Breath`, `Swirl`, `FocalOverlay`, `Fmt`
-- **Windows** (`windows/GifWallpaper/`):
-  - `TrayApp` (menu, setters, rebuild)
-  - `WallpaperForm` (WebView2 page HTML/JS with breathing, swirl and color matrix)
-  - `SettingsForm`, `PointPicker`, `Settings` (JSON in `%LOCALAPPDATA%\GifWallpaper`)
-  - `Desktop` (WorkerW / Windows 11 24H2 desktop attach)
+## Key files (`windows/GifWallpaper/`)
+- `TrayApp` (menu, setters, rebuild)
+- `WallpaperForm` (WebView2 page HTML/JS with breathing, swirl and color matrix)
+- `SettingsForm`, `PointPicker`, `Settings` (JSON in `%LOCALAPPDATA%\GifWallpaper`)
+- `Desktop` (WorkerW / Windows 11 24H2 desktop attach)
 
 ## Status / caveats
-- All builds pass, but **no feature has been tested on a real device yet**. That especially applies to:
-  - the Windows behind-icons placement on 24H2
-  - Android video rendering and rotation
-  - the breathing and swirl look
-- Color cycling isn't animated in the phone's in-app preview, and video previews don't show colors or swirl (the wallpaper itself does).
+- The build passes, but **no feature has been tested on a real PC yet**, especially the behind-icons placement on Windows 11 24H2, and the breathing and swirl look.
 
 ## Ideas not done yet
 - Playlist / rotate wallpapers
-- Separate home and lock screen wallpapers
 - Double-tap to pause
 - Frame-rate cap / battery saver options
 - Auto-update button
